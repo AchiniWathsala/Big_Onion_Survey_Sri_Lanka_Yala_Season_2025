@@ -6,25 +6,59 @@ output: html_document
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+library(readxl)
+
+```
+```{r}
+# find current working directory
+getwd()
+
+# Read excel files
+df <- read_excel("../data/Big Onion 2025 YALA_All.xlsx", sheet =1)
+
+# checking the classes of the dataset
+class(df)
+
+# convert to dataframe 
+df <- as.data.frame(df)
+class(df)
+
+dim(df)
+
+# str(df)
+glimpse(df)
+
+# remove `reference no for All` & `District wise` columns
+df <- df %>%  select(DISTRICT:Last_season_Issues)
+glimpse(df)
+
+
+
+unique(df$DISTRICT)
+str(df$DISTRICT)
+typeof(df$DISTRICT)
+
+df %>% select(DISTRICT) %>% 
+  mutate(DISTRICT_name = factor(DISTRICT,
+                                levels = c(22,71,72,61),
+                                labels = c("MATALE",
+                                           "ANURADHAPURA",
+                                           "POLONNARUWA",
+                                           "KURUNEGALA"))) %>% 
+  View()
+
+df %>%  select(DISTRICT) %>% 
+  mutate(DISTRICT_name = recode(DISTRICT, 
+                                22 == "MATALE",
+                                71 == "ANURADHAPURA",
+                                72 == "POLONNARUWA",
+                                61 == "KURUNEGALA")) %>% View()
+df %>% mutate(DISTRICT_name = recode(DISTRICT, 
+                                22 == "MATALE",
+                                71 == "ANURADHAPURA",
+                                72 == "POLONNARUWA",
+                                61 == "KURUNEGALA")) %>% View()
+
 ```
 
-## R Markdown
-
-This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
-
-When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
-
-```{r cars}
-summary(cars)
-```
-
-## Including Plots
-
-You can also embed plots, for example:
-
-```{r pressure, echo=FALSE}
-plot(pressure)
-```
-
-Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
